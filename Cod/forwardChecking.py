@@ -19,24 +19,29 @@ def forwardChecking(variables, usadas):
             vecino = restriccion[0]
             if vecino.palabra_actual is not None:
                 continue
-            vecino = restriccion[0]
             aux = vecino.getDominio().copy()
             listaVecinos.append((vecino, aux))
             vecino.actualizarDominio()
             if vecino.getDominio() == set():
                 valida = False
-                actual.setPalabraActual(None)
-                usadas.remove(palabra)
-                for vecino, dominio in listaVecinos:
-                    vecino.setDominio(dominio)
                 break
+
+        if valida:
+                    for futura in siguientes[0] + siguientes[1]:
+                        if palabra in futura.getDominio():
+                            aux = futura.getDominio().copy()
+                            listaVecinos.append((futura, aux))
+                            futura.getDominio().remove(palabra)
+                            if futura.getDominio() == set():
+                                valida = False
+                                break
         if valida:
             if forwardChecking(siguientes, usadas):
                 return True
-            else:
-                actual.setPalabraActual(None)
-                usadas.remove(palabra)
-                for vecino, dominio in listaVecinos:
-                    vecino.setDominio(dominio)
+
+        actual.setPalabraActual(None)
+        usadas.remove(palabra)
+        for vecino, dominio in reversed(listaVecinos):
+            vecino.setDominio(dominio)
 
     return False

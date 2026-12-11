@@ -224,18 +224,29 @@ def actualizarTablero(tablero, variables):
 # Función que se encarga de analizar las variables de longitud 1
 #########################################################################
 def gestionarCortas(v, usadas):
-    valido = True
+    # longitud 1 con letra fija
     for variable in v:
-        for palabra in variable.getDominio():
+        if variable.Robligatorias:
+            if not variable.getDominio():
+                return False  # La letra fija no está en el diccionario
+            palabra = next(iter(variable.getDominio()))
             if palabra in usadas:
-                continue
-            else:
-                variable.setPalabraActual(palabra)
-                usadas.add(palabra)
-                break
-        if variable.getPalabraActual() == None:
-            valido = False
-    return valido
+                return False  # Dos celdas aisladas fijas con la misma letra
+            variable.setPalabraActual(palabra)
+            usadas.add(palabra)
+
+    # longitud 1 vacías
+    for variable in v:
+        if not variable.Robligatorias:
+            for palabra in variable.getDominio():
+                if palabra not in usadas:
+                    variable.setPalabraActual(palabra)
+                    usadas.add(palabra)
+                    break
+            if variable.getPalabraActual() is None:
+                return False
+
+    return True
 
 #########################################################################  
 # Principal
@@ -308,13 +319,13 @@ def main():
                         MessageBox.showwarning("Alerta", "No hay solución")
                     else:
                         t_ini = time.perf_counter()
-                        res = backtracking(variables, usadas)
-                        #res = backjumping(variables, usadas)
+                        #res = backtracking(variables, usadas)
+                        res = backjumping(variables, usadas)
                         t_fin = time.perf_counter()
 
                         tiempo_ms = (t_fin - t_ini) * 1000
-                        print(f"-> Tiempo BK: {tiempo_ms:.3f} ms ({t_fin - t_ini:.5f} s)")
-                        #print(f"-> Tiempo BJ: {tiempo_ms:.3f} ms ({t_fin - t_ini:.5f} s)")
+                        #print(f"-> Tiempo BK: {tiempo_ms:.3f} ms ({t_fin - t_ini:.5f} s)")
+                        print(f"-> Tiempo BJ: {tiempo_ms:.3f} ms ({t_fin - t_ini:.5f} s)")
                         
                         if res==False:
                                 MessageBox.showwarning("Alerta", "No hay solución")   
